@@ -1,0 +1,150 @@
+@import "tailwindcss";
+@import "leaflet/dist/leaflet.css";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Tokens centralizados da paleta HidroCampo */
+@theme {
+  --color-hc-cyan: #06B6D4;
+  --color-hc-teal: #14B8A6;
+  --color-hc-mint: #2DD4BF;
+  --color-hc-petrol-950: #0B1F2A;
+  --color-hc-petrol-900: #0F2E3D;
+  --color-hc-light-bg: #F0FDFA;
+  --color-hc-conama-ok: #10B981;
+  --color-hc-conama-warn: #F59E0B;
+  --color-hc-conama-fail: #EF4444;
+  --color-hc-conama-none: #94A3B8;
+  --font-display: 'Sora', system-ui, sans-serif;
+  --font-sans: 'Inter', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+}
+
+:root {
+  --hc-cyan: #06B6D4;
+  --hc-teal: #14B8A6;
+  --hc-mint: #2DD4BF;
+  --hc-bg: #F0FDFA;
+  --hc-surface: #FFFFFF;
+  --hc-surface-muted: #E6FFFA;
+  --hc-text: #0F172A;
+  --hc-text-muted: #475569;
+  --hc-border: rgba(6, 182, 212, 0.28);
+  --hc-border-subtle: rgba(15, 23, 42, 0.09);
+  --hc-conama-ok: #10B981;
+  --hc-conama-warn: #F59E0B;
+  --hc-conama-fail: #EF4444;
+  --hc-conama-none: #94A3B8;
+  --hc-shadow: 0 8px 24px -10px rgba(11, 31, 42, 0.10);
+}
+
+.dark {
+  --hc-bg: #0B1F2A;
+  --hc-surface: rgba(15, 46, 61, 0.78);
+  --hc-surface-muted: #0F2E3D;
+  --hc-text: #E6FFFB;
+  --hc-text-muted: #94B8C4;
+  --hc-border: rgba(6, 182, 212, 0.24);
+  --hc-border-subtle: rgba(45, 212, 191, 0.14);
+  --hc-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.45);
+}
+
+@layer base {
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--hc-bg);
+    color: var(--hc-text);
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+  }
+
+  .font-mono-num {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Superfície padrão de cartão científico com borda ciano semitransparente e glass no escuro */
+.hc-card {
+  border-radius: 16px;
+  border: 1px solid var(--hc-border);
+  background: var(--hc-surface);
+  box-shadow: var(--hc-shadow);
+}
+
+.dark .hc-card {
+  backdrop-filter: blur(12px);
+}
+
+/* Botão primário com gradiente de marca (#06B6D4 -> #14B8A6) */
+.hc-btn-primary {
+  background-image: linear-gradient(135deg, var(--hc-cyan), var(--hc-teal));
+  color: #062129;
+  font-weight: 600;
+  transition: transform 180ms ease, box-shadow 180ms ease, filter 180ms ease;
+}
+
+.hc-btn-primary:hover:not(:disabled) {
+  filter: brightness(1.06);
+  box-shadow: 0 0 22px -4px rgba(6, 182, 212, 0.55);
+}
+
+.hc-btn-primary:active:not(:disabled) {
+  transform: scale(0.985);
+}
+
+.hc-btn-secondary {
+  border: 1px solid var(--hc-border);
+  background: transparent;
+  color: var(--hc-text);
+  transition: background-color 180ms ease, border-color 180ms ease;
+}
+
+.hc-btn-secondary:hover:not(:disabled) {
+  background: rgba(6, 182, 212, 0.08);
+  border-color: var(--hc-cyan);
+}
+
+/* Pulso suave dos marcadores circulares no mapa */
+@keyframes hc-marker-pulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.55;
+  }
+  50% {
+    transform: scale(1.45);
+    opacity: 0;
+  }
+}
+
+.hc-marker-pulse {
+  animation: hc-marker-pulse 2.4s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hc-marker-pulse {
+    animation: none !important;
+  }
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+.leaflet-container {
+  font-family: var(--font-sans);
+  z-index: 10;
+  background: var(--hc-bg);
+}
+
+.dark .leaflet-tile-pane {
+  filter: invert(100%) hue-rotate(180deg) brightness(92%) contrast(92%) saturate(85%);
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+}

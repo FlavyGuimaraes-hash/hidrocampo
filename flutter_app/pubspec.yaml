@@ -1,0 +1,47 @@
+name: hidrocampo
+description: Caderno de campo digital para monitoramento da qualidade da água, cálculo de clorofila-a e enquadramento CONAMA nº 357/2005.
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.4.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+
+  # Gerenciamento de estado e navegação
+  flutter_riverpod: ^2.6.1
+  go_router: ^14.6.2
+
+  # Persistência local offline (SQLite via Drift) e preparação Supabase
+  drift: ^2.22.1
+  sqlite3_flutter_libs: ^0.5.26
+  path_provider: ^2.1.5
+  path: ^1.9.0
+  supabase_flutter: ^2.8.1
+
+  # Sensores de campo, mapa e gráficos
+  geolocator: ^13.0.2
+  image_picker: ^1.1.2
+  flutter_map: ^7.0.2
+  latlong2: ^0.9.1
+  fl_chart: ^0.69.2
+
+  # Formatação pt_BR e exportação (CSV, PDF, compartilhamento)
+  intl: ^0.19.0
+  pdf: ^3.11.1
+  printing: ^5.13.4
+  share_plus: ^10.1.3
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+  drift_dev: ^2.22.1
+  build_runner: ^2.4.13
+
+flutter:
+  uses-material-design: true

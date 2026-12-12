@@ -1,0 +1,6 @@
+{
+  "name": "HidroCampo",
+  "description": "Caderno de campo digital para monitoramento da qualidade da água, cálculo de clorofila-a e enquadramento na Resolução CONAMA nº 357/2005.",
+  "requestFramePermissions": ["geolocation", "camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
