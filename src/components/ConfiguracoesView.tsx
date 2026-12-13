@@ -171,7 +171,11 @@ export function ConfiguracoesView({
             Conta conectada
           </h2>
           <p className="text-xs text-[var(--hc-text-muted)]">
-            {usuario.nome} · <span className="font-mono-num">{usuario.email}</span> (sessão local pronta para Supabase Auth)
+            {usuario.nome} · <span className="font-mono-num">{usuario.email}</span> (
+            {usuario.modo === 'supabase'
+              ? 'conectado ao Supabase Auth'
+              : 'modo reserva local offline'}
+            )
           </p>
         </div>
 
@@ -181,7 +185,7 @@ export function ConfiguracoesView({
           className="hc-btn-secondary inline-flex min-h-[44px] items-center gap-2 rounded-xl border-red-500/35 px-4 py-2 text-sm font-semibold text-red-600 hover:bg-red-500/10 dark:text-red-400"
         >
           <LogOut className="h-4 w-4" aria-hidden="true" />
-          <span>Sair da conta</span>
+          <span>Sair</span>
         </button>
       </section>
 

@@ -9,6 +9,7 @@ import {
   ChevronRight,
   FlaskConical,
   Home,
+  LayoutDashboard,
   LogOut,
   MapPin,
   PlusCircle,
@@ -26,6 +27,7 @@ import { LoginView } from './components/LoginView';
 import { LogoHidroCampo } from './components/LogoHidroCampo';
 import { MapaView } from './components/MapaView';
 import { NovaColetaView } from './components/NovaColetaView';
+import { PainelControleView } from './components/PainelControleView';
 import { StatusSync } from './components/StatusSync';
 import { useAuthStore } from './store/useAuthStore';
 import { useHidroCampoStore } from './store/useHidroCampoStore';
@@ -33,6 +35,7 @@ import { ColetaCampo } from './types/hidrocampo';
 
 type AbaId =
   | 'inicio'
+  | 'painel'
   | 'nova_coleta'
   | 'clorofila'
   | 'mapa'
@@ -42,18 +45,30 @@ type AbaId =
 const ABAS_PRINCIPAIS: {
   id: Exclude<AbaId, 'configuracoes'>;
   rotulo: string;
+  rotuloMobile: string;
   icone: typeof Home;
 }[] = [
-  { id: 'inicio', rotulo: 'Início', icone: Home },
-  { id: 'nova_coleta', rotulo: 'Nova coleta', icone: PlusCircle },
-  { id: 'clorofila', rotulo: 'Clorofila', icone: FlaskConical },
-  { id: 'mapa', rotulo: 'Mapa', icone: MapPin },
-  { id: 'historico', rotulo: 'Histórico', icone: BarChart3 },
+  { id: 'inicio', rotulo: 'Início', rotuloMobile: 'Início', icone: Home },
+  {
+    id: 'painel',
+    rotulo: 'Painel de controle',
+    rotuloMobile: 'Painel',
+    icone: LayoutDashboard,
+  },
+  {
+    id: 'nova_coleta',
+    rotulo: 'Nova coleta',
+    rotuloMobile: 'Coleta',
+    icone: PlusCircle,
+  },
+  { id: 'clorofila', rotulo: 'Clorofila', rotuloMobile: 'Clorofila', icone: FlaskConical },
+  { id: 'mapa', rotulo: 'Mapa', rotuloMobile: 'Mapa', icone: MapPin },
+  { id: 'historico', rotulo: 'Histórico', rotuloMobile: 'Histórico', icone: BarChart3 },
 ];
 
 export default function App() {
-  const store = useHidroCampoStore();
   const auth = useAuthStore();
+  const store = useHidroCampoStore(auth.user);
 
   const [abaAtiva, setAbaAtiva] = useState<AbaId>('inicio');
   const [sidebarRecolhida, setSidebarRecolhida] = useState(false);
@@ -87,16 +102,19 @@ export default function App() {
     );
   }
 
-  if (!auth.user) {
+  if (!auth.user || auth.emRecuperacaoSenha) {
     return (
       <MotionConfig reducedMotion="user">
         <LoginView
           temaEscuro={store.temaEscuro}
+          emRecuperacaoSenha={auth.emRecuperacaoSenha}
           onAlternarTema={store.alternarTema}
           onEntrar={auth.entrar}
           onCadastrar={auth.cadastrar}
           onSolicitarRecuperacao={auth.solicitarRecuperacao}
           onRedefinirSenha={auth.redefinirSenha}
+          onAtualizarNovaSenha={auth.atualizarNovaSenha}
+          onCancelarRecuperacao={auth.cancelarRecuperacao}
         />
       </MotionConfig>
     );
@@ -184,7 +202,12 @@ export default function App() {
 
           {/* Rodapé da sidebar com status de sincronização, usuário e botão sair */}
           <div className="space-y-3 border-t border-[var(--hc-border-subtle)] p-4">
-            <StatusSync compacto={sidebarRecolhida} />
+            <StatusSync
+              compacto={sidebarRecolhida}
+              status={store.statusSync}
+              pendencias={store.pendenciasSync}
+              onSincronizar={store.sincronizarComSupabase}
+            />
 
             <div className="flex items-center justify-between gap-2 rounded-xl border border-[var(--hc-border-subtle)] bg-slate-50/70 px-2.5 py-2 dark:bg-[#0F2E3D]/70">
               <div className="flex min-w-0 items-center gap-2.5">
@@ -284,6 +307,8 @@ export default function App() {
                     coletas={store.coletas}
                     configConama={store.conama}
                     temaEscuro={store.temaEscuro}
+                    statusSync={store.statusSync}
+                    pendenciasSync={store.pendenciasSync}
                     onAlternarTema={store.alternarTema}
                     onSalvarPonto={store.salvarPonto}
                     onRemoverPonto={store.removerPonto}
@@ -291,6 +316,19 @@ export default function App() {
                     onIrParaCalculadora={() => setAbaAtiva('clorofila')}
                     onIrParaMapa={() => setAbaAtiva('mapa')}
                     onIrParaHistorico={abrirHistorico}
+                  />
+                )}
+
+                {abaAtiva === 'painel' && (
+                  <PainelControleView
+                    usuario={auth.user}
+                    pontosLocais={store.pontos}
+                    coletasLocais={store.coletas}
+                    configConama={store.conama}
+                    onAbrirColeta={(c) => {
+                      setColetaEmEdicao(c);
+                      setAbaAtiva('nova_coleta');
+                    }}
                   />
                 )}
 
@@ -371,10 +409,10 @@ export default function App() {
           </main>
         </div>
 
-        {/* Barra inferior flutuante no celular com 5 ícones */}
+        {/* Barra inferior flutuante no celular */}
         <nav
           aria-label="Navegação inferior"
-          className="fixed bottom-3 left-3 right-3 z-40 grid h-16 grid-cols-5 items-center rounded-2xl border border-[var(--hc-border)] bg-white/90 px-1 shadow-xl backdrop-blur-md dark:bg-[#0F2E3D]/92 md:hidden no-print"
+          className="fixed bottom-3 left-3 right-3 z-40 grid h-16 grid-cols-6 items-center rounded-2xl border border-[var(--hc-border)] bg-white/90 px-1 shadow-xl backdrop-blur-md dark:bg-[#0F2E3D]/92 md:hidden no-print"
         >
           {ABAS_PRINCIPAIS.map((aba) => {
             const Icone = aba.icone;
@@ -392,7 +430,7 @@ export default function App() {
               >
                 <Icone className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />
                 <span className="text-[10px] leading-tight whitespace-nowrap">
-                  {aba.rotulo}
+                  {aba.rotuloMobile}
                 </span>
               </button>
             );

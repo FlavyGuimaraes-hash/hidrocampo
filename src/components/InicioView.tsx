@@ -26,6 +26,10 @@ import {
 } from '../core/formatters';
 import { classificarEstadoTrofico } from '../core/trofico';
 import {
+  StatusSincronizacao,
+  gerarUuid,
+} from '../services/dataRepository';
+import {
   ColetaCampo,
   ConfiguracaoConama,
   PontoMonitoramento,
@@ -41,6 +45,8 @@ interface InicioViewProps {
   coletas: ColetaCampo[];
   configConama: ConfiguracaoConama;
   temaEscuro: boolean;
+  statusSync?: StatusSincronizacao;
+  pendenciasSync?: number;
   onAlternarTema: () => void;
   onSalvarPonto: (ponto: PontoMonitoramento) => void;
   onRemoverPonto: (id: string) => void;
@@ -84,6 +90,8 @@ export function InicioView({
   coletas,
   configConama,
   temaEscuro,
+  statusSync,
+  pendenciasSync,
   onAlternarTema,
   onSalvarPonto,
   onRemoverPonto,
@@ -163,7 +171,7 @@ export function InicioView({
       return;
     }
     onSalvarPonto({
-      id: editId ?? `ponto-${Date.now()}`,
+      id: editId ?? gerarUuid(),
       codigo: codigo.trim() || `P${pontos.length + 1}`,
       nome: nome.trim(),
       descricao: descricao.trim(),
@@ -215,7 +223,7 @@ export function InicioView({
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
-          <StatusSync />
+          <StatusSync status={statusSync} pendencias={pendenciasSync} />
           <button
             type="button"
             onClick={onAlternarTema}

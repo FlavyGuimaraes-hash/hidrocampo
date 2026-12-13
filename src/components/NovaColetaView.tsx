@@ -26,6 +26,7 @@ import {
   PontoMonitoramento,
   StatusColeta,
 } from '../types/hidrocampo';
+import { gerarUuid } from '../services/dataRepository';
 import { comprimirImagemCampo } from '../utils/imagem';
 import { CampoMedicao } from './CampoMedicao';
 import { ConamaSemaforo } from './ConamaSemaforo';
@@ -180,7 +181,7 @@ export function NovaColetaView({
       : new Date().toISOString();
 
     return {
-      id: coletaEdicao?.id ?? `coleta-${Date.now()}`,
+      id: coletaEdicao?.id ?? gerarUuid(),
       ponto_id: pontoAtual?.id ?? pontoId,
       campanha_nome: campanhaNome.trim() || 'Campanha de campo',
       data_hora: dtIso,
